@@ -1,6 +1,6 @@
-# AWS Lambda + RDS + API Gateway
+# aws-lambda-aurora-route53
 
-Serverless REST API deployed on AWS using Terraform. Node.js/Express application running on Lambda, connected to a PostgreSQL database (RDS), with credentials managed by Secrets Manager — all inside a private VPC.
+Serverless REST API on AWS: Node.js Lambda + Amazon Aurora (MySQL) + API Gateway + Route 53. Infrastructure as Code with Terraform.
 
 ## Architecture
 
@@ -8,82 +8,84 @@ Serverless REST API deployed on AWS using Terraform. Node.js/Express application
 Client
   │
   ▼
+Route 53 (DNS)
+  │
+  ▼
 API Gateway (HTTP API)
   │
   ▼
 Lambda Function (Node.js / Express / serverless-http)
-  │          │
-  ▼          ▼
-RDS         Secrets Manager
-PostgreSQL  (DB credentials)
-(private    via VPC Interface
- subnet)    Endpoint
+  │
+  ▼
+Aurora MySQL Cluster (private subnets)
+  │
+Secrets Manager (credentials)
 ```
 
-## Tech Stack
+## Stack
 
-- **Runtime:** Node.js 18, Express.js, `serverless-http`
-- **Compute:** AWS Lambda
-- **Database:** Amazon RDS PostgreSQL 17, Sequelize ORM
-- **Security:** AWS Secrets Manager, VPC private subnets, Security Groups
-- **Entry point:** API Gateway v2 (HTTP API)
-- **IaC:** Terraform (6 modules)
+| Tool | Purpose |
+|------|---------|
+| Node.js + Express | Application logic |
+| serverless-http | Wraps Express for Lambda handler |
+| AWS Lambda | Serverless compute |
+| Amazon Aurora (MySQL) | Managed relational database |
+| AWS Secrets Manager | DB credentials storage |
+| API Gateway (HTTP API) | Public HTTP entry point |
+| Route 53 | DNS management |
+| Terraform | Infrastructure as Code |
 
 ## Terraform Modules
 
 ```
 terraform/modules/
-├── networking/    # VPC, 2 private subnets across 2 AZs
-├── security/      # Security groups + VPC endpoints (S3 Gateway, SM Interface)
-├── database/      # RDS PostgreSQL + Secrets Manager secret
-├── lambda/        # Lambda function, IAM role, S3 artifact bucket
-├── api_gateway/   # HTTP API + ANY /{proxy+} route + Lambda permission
-└── dns/           # Route 53 (optional)
+├── networking/    # VPC, private subnets
+├── security/      # Security groups (Lambda → Aurora), VPC endpoints
+├── database/      # Aurora cluster + Secrets Manager secret
+├── lambda/        # Lambda function, IAM role, S3 artifacts bucket
+├── api_gateway/   # HTTP API + Lambda integration + permissions
+└── dns/           # Route 53 records
 ```
 
-## API Endpoints
+## Application
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/healthz` | Health check |
-| POST | `/user` | Create user |
-| GET | `/user/:id` | Get user (Basic Auth) |
-| PUT | `/user/:id` | Update user (Basic Auth) |
-| POST | `/product` | Create product (Basic Auth) |
-| GET | `/product/:id` | Get product |
-| PUT | `/product/:id` | Update product (Basic Auth) |
-| DELETE | `/product/:id` | Delete product (Basic Auth) |
-| POST | `/product/:id/image` | Upload product image to S3 |
+The app (`serverless-api/`) is an Express.js application wrapped with `serverless-http`.
+It auto-detects its runtime environment:
 
-## Prerequisites
+- When `ENVIRONMENT=lambda` — exports a Lambda handler
+- Otherwise — starts a local Express server on port `3000`
 
-- AWS account + credentials configured
-- Terraform >= 1.0
-- Node.js 18+
+## Quick Start
 
-## Deploy
+**Prerequisites:** Node.js, AWS credentials, Terraform
 
 ```bash
-# 1. Install app dependencies
+# 1. Install dependencies
 cd serverless-api/
 npm install
 
-# 2. Configure variables
+# 2. Deploy infrastructure
 cd ../terraform/
-cp terraform.tfvars.example terraform.tfvars
-# Edit terraform.tfvars with your values
-
-# 3. Deploy
 terraform init
 terraform apply
-
-# 4. Test
-curl https://<api-gateway-url>/healthz
 ```
 
-## Key Concepts
+## Project Structure
 
-- **serverless-http** wraps Express — the same app runs locally and on Lambda
-- **VPC Interface Endpoint** for Secrets Manager avoids internet egress from private subnets
-- **S3 Gateway Endpoint** for artifact storage without NAT Gateway cost
-- Lambda reads DB credentials at startup from Secrets Manager, not from env vars
+```
+serverless-api/
+  index.js               # Entry point — Lambda handler or local server
+  api/
+    routes/routes.js     # Express routes
+    services/service.js  # DB service (Sequelize)
+  package.json
+terraform/
+  main.tf
+  modules/
+    networking/
+    security/
+    database/
+    lambda/
+    api_gateway/
+    dns/
+```
