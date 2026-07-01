@@ -28,3 +28,14 @@ module "security" {
   subnet_ids     = module.networking.subnet_ids
   aws_region     = var.aws_region
 }
+
+module "database" {
+  source             = "./modules/database"
+  subnet_ids         = module.networking.subnet_ids
+  aurora_sg_id       = module.security.aurora_sg_id
+  cluster_identifier = var.db_cluster_identifier
+  engine             = var.db_engine
+  engine_version     = var.db_engine_version
+  master_username    = var.db_master_username
+  database_name      = var.db_name
+}

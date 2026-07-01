@@ -1,30 +1,47 @@
-# Networking variables
-
-
+# General
 variable "aws_region" {
   description = "The AWS region to deploy resources in"
   type        = string
-  default     = "eu-central-1"
 }
 
-
+# Networking
 variable "cidr_block_vpc" {
   description = "The CIDR block for the VPC"
   type        = string
-  default     = "10.0.0.0/16"
 }
-
 
 variable "cidr_block_subnets" {
   description = "The CIDR block for the subnets"
   type        = list(string)
-  default     = ["10.0.1.0/24", "10.0.2.0/24"]
 }
-
 
 variable "availability_zones" {
   description = "The availability zones for the subnets"
   type        = list(string)
-  default     = ["eu-central-1a", "eu-central-1b"]
+}
 
+# Database
+variable "db_cluster_identifier" {
+  description = "The identifier for the Aurora cluster"
+  type        = string
+}
+
+variable "db_engine" {
+  description = "The Aurora engine type"
+  type        = string
+}
+
+variable "db_engine_version" {
+  description = "The version of the Aurora engine"
+  type        = string
+}
+
+variable "db_master_username" {
+  description = "The master username for the Aurora cluster"
+  type        = string
+}
+
+variable "db_name" {
+  description = "The name of the database"
+  type        = string
 }
