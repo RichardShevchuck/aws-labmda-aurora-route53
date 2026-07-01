@@ -20,3 +20,11 @@ module "networking" {
   cidr_block_subnets = var.cidr_block_subnets
   availability_zones = var.availability_zones
 }
+
+module "security" {
+  source         = "./modules/security"
+  vpc_id         = module.networking.vpc_id
+  route_table_id = module.networking.route_table_id
+  subnet_ids     = module.networking.subnet_ids
+  aws_region     = var.aws_region
+}
