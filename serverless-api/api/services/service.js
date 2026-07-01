@@ -26,8 +26,13 @@ async function connectDB() {
         credentials.password,
         {
             host: process.env.HOST,
-            dialect: 'mysql',
-            timezone: '-05:00'
+            dialect: 'postgres',
+            dialectOptions: {
+                ssl: {
+                    require: true,
+                    rejectUnauthorized: false
+                }
+            }
         }
     );
 

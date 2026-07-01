@@ -32,7 +32,7 @@ variable "preferred_backup_window" {
 variable "backup_retention_period" {
   description = "The number of days to retain backups for the Aurora cluster"
   type        = number
-  default     = 7
+  default     = 0
 }
 
 variable "aurora_sg_id" {

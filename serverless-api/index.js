@@ -13,22 +13,26 @@ app.use(upload());
 
 app.use('/', router);
 
-db.then(db => {
-    db.sync().then(() => {
-        console.log('Tables are created successfully!');
-    }).catch((error) => {
-        console.log('Unable to create tables : ', error);
-    });
-    return db;
+// Resolves after connection AND after models are registered AND after sync
+const readyPromise = db.then(d => d.sync()).then(() => {
+    console.log('Tables are created successfully!');
+}).catch((error) => {
+    console.log('Unable to create tables : ', error);
 });
 
 if(process.env.ENVIRONMENT == "lambda")
 {
-    module.exports.handler = serverless(app);
+    const serverlessHandler = serverless(app);
+    module.exports.handler = async (event, context) => {
+        await readyPromise;
+        return serverlessHandler(event, context);
+    };
 }
-else 
+else
 {
-    app.listen(3000, () => {
-        console.log("Server started on port:3000");
+    readyPromise.then(() => {
+        app.listen(3000, () => {
+            console.log("Server started on port:3000");
+        });
     });
 }

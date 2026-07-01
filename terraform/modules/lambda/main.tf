@@ -95,6 +95,7 @@ resource "aws_lambda_function" "api" {
   runtime       = "nodejs18.x"
   handler       = "index.handler"
   role          = aws_iam_role.lambda_exec.arn
+  timeout       = 30
 
   # Pull code from S3
   s3_bucket        = aws_s3_bucket.lambda_artifacts.id
@@ -110,9 +111,12 @@ resource "aws_lambda_function" "api" {
   # Environment variables read by the app at runtime
   environment {
     variables = {
-      SECRET_ID = var.secret_name
-      HOST      = var.db_endpoint
-      DATABASE  = var.db_name
+      SECRET_ID   = var.secret_name
+      HOST        = var.db_endpoint
+      DATABASE    = var.db_name
+      ENVIRONMENT = "lambda"
+      REGION      = var.aws_region
+      S3_BUCKET   = var.artifacts_bucket_name
     }
   }
 

@@ -41,8 +41,8 @@ resource "aws_vpc_endpoint" "secretsmanager" {
 
 resource "aws_security_group_rule" "lambda_to_aurora" {
   type                     = "egress"
-  from_port                = 3306
-  to_port                  = 3306
+  from_port                = 5432
+  to_port                  = 5432
   protocol                 = "tcp"
   security_group_id        = aws_security_group.lambda_sg.id
   source_security_group_id = aws_security_group.aurora_sg.id
@@ -51,8 +51,8 @@ resource "aws_security_group_rule" "lambda_to_aurora" {
 
 resource "aws_security_group_rule" "aurora_from_lambda" {
   type                     = "ingress"
-  from_port                = 3306
-  to_port                  = 3306
+  from_port                = 5432
+  to_port                  = 5432
   protocol                 = "tcp"
   security_group_id        = aws_security_group.aurora_sg.id
   source_security_group_id = aws_security_group.lambda_sg.id

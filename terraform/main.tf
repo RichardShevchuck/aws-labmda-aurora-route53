@@ -1,14 +1,3 @@
-terraform {
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 4.0"
-    }
-  }
-
-  required_version = ">= 1.0.0"
-}
-
 provider "aws" {
   region = var.aws_region
 }
@@ -51,4 +40,11 @@ module "lambda" {
   secret_arn            = module.database.secret_arn
   db_endpoint           = module.database.db_endpoint
   db_name               = var.db_name
+  aws_region            = var.aws_region
+}
+
+module "api_gateway" {
+  source               = "./modules/api_gateway"
+  lambda_invoke_arn    = module.lambda.lambda_invoke_arn
+  lambda_function_name = module.lambda.lambda_function_name
 }

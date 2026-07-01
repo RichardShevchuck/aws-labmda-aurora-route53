@@ -3,7 +3,7 @@ output "secret_name" {
 }
 
 output "db_endpoint" {
-  value = aws_rds_cluster.aurora.endpoint
+  value = aws_db_instance.rds.address
 }
 
 output "secret_arn" {
