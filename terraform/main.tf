@@ -39,3 +39,16 @@ module "database" {
   master_username    = var.db_master_username
   database_name      = var.db_name
 }
+
+module "lambda" {
+  source                = "./modules/lambda"
+  function_name         = var.lambda_function_name
+  lambda_source_dir     = var.lambda_source_dir
+  artifacts_bucket_name = var.lambda_bucket_name
+  subnet_ids            = module.networking.subnet_ids
+  lambda_sg_id          = module.security.lambda_sg_id
+  secret_name           = module.database.secret_name
+  secret_arn            = module.database.secret_arn
+  db_endpoint           = module.database.db_endpoint
+  db_name               = var.db_name
+}

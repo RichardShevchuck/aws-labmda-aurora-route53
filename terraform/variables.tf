@@ -45,3 +45,19 @@ variable "db_name" {
   description = "The name of the database"
   type        = string
 }
+
+# Lambda
+variable "lambda_function_name" {
+  description = "Name of the Lambda function"
+  type        = string
+}
+
+variable "lambda_source_dir" {
+  description = "Path to the Lambda source code directory"
+  type        = string
+}
+
+variable "lambda_bucket_name" {
+  description = "S3 bucket name for Lambda artifacts"
+  type        = string
+}

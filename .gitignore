@@ -21,6 +21,7 @@ terraform.rc
 # Lambda artifact
 serverless-api/node_modules/
 serverless-api/*.zip
+terraform/modules/lambda/lambda.zip
 
 # AWS
 .env
